@@ -347,63 +347,53 @@ class _GeoMapState extends State<GeoMap> with TickerProviderStateMixin {
             final color = _statusColor(s['status']);
             final isSelected = _selectedStationIndex == i;
 
-            final haloSize = isSelected ? 130.0 : 100.0;
-            final baseSize = isSelected ? 52.0 : 44.0;
-
             return Marker(
               point: LatLng(s['lat'], s['lng']),
-              width: haloSize,
-              height: haloSize,
+              width: isSelected ? 52 : 44,
+              height: isSelected ? 52 : 44,
               builder: (ctx) => GestureDetector(
                 onTap: () {
                   setState(() => _selectedStationIndex = i);
                   _showStationSheet(s);
                 },
-                child: Stack(
-                  alignment: Alignment.center,
-                  children: [
-                    // Center-deep color halo fading to transparent outward
-                    Container(
-                      width: haloSize,
-                      height: haloSize,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: RadialGradient(
-                          center: Alignment.center,
-                          radius: 0.8,
-                          colors: [
-                            color.withValues(alpha: isSelected ? 0.4 : 0.25),
-                            color.withValues(alpha: 0.0),
-                          ],
-                          stops: const [0.0, 1.0],
-                        ),
-                      ),
-                    ),
-                    AnimatedContainer(
-                      duration: const Duration(milliseconds: 300),
-                      width: baseSize,
-                      height: baseSize,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: color.withValues(alpha: isSelected ? 0.35 : 0.2),
-                        border: Border.all(
-                          color: color,
-                          width: isSelected ? 3 : 2,
-                        ),
-                        boxShadow: [
-                          BoxShadow(
-                            color: color.withValues(alpha: 0.5),
-                            blurRadius: isSelected ? 14 : 8,
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 300),
+                  child: Stack(
+                    alignment: Alignment.center,
+                    children: [
+                      Container(
+                        width: isSelected ? 52 : 44,
+                        height: isSelected ? 52 : 44,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          gradient: RadialGradient(
+                            center: Alignment.center,
+                            radius: 0.9,
+                            stops: const [0.0, 0.35, 0.7, 1.0],
+                            colors: [
+                              color.withValues(alpha: isSelected ? 0.9 : 0.8),
+                              color.withValues(alpha: isSelected ? 0.45 : 0.32),
+                              color.withValues(alpha: isSelected ? 0.16 : 0.1),
+                              color.withValues(alpha: 0.0),
+                            ],
                           ),
-                        ],
+                          boxShadow: [
+                            BoxShadow(
+                              color: color.withValues(
+                                alpha: isSelected ? 0.55 : 0.4,
+                              ),
+                              blurRadius: isSelected ? 16 : 10,
+                            ),
+                          ],
+                        ),
                       ),
-                      child: Icon(
+                      Icon(
                         Icons.water_drop_rounded,
-                        color: color,
+                        color: Colors.white.withValues(alpha: 0.95),
                         size: isSelected ? 24 : 20,
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             );
