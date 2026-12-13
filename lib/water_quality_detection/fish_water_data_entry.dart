@@ -301,16 +301,16 @@ class _FishWaterDataEntryPageState extends State<FishWaterDataEntryPage>
                                 ),
                                 const SizedBox(height: 16),
                                 const Text(
-                                  'Fish Water Quality',
+                                  'Pond & Fish Water Testing',
                                   style: TextStyle(
-                                    fontSize: 28,
+                                    fontSize: 27,
                                     fontWeight: FontWeight.bold,
                                     color: Colors.white,
                                   ),
                                 ),
                                 const SizedBox(height: 6),
                                 Text(
-                                  'Enter Test Readings & Get Action Plan',
+                                  'Enter Test Readings & Get Suggestions',
                                   style: TextStyle(
                                     fontSize: 15,
                                     color: Colors.white.withValues(alpha: 0.85),
@@ -319,7 +319,7 @@ class _FishWaterDataEntryPageState extends State<FishWaterDataEntryPage>
                                 ),
                                 const SizedBox(height: 6),
                                 Text(
-                                  'Input the same water quality parameters as potable testing to receive instant AI guidance on what to do with your fish water.',
+                                  'Input water parameters to receive instant AI guidance on what to do with your pond water (liming, aeration, feeding, species matching & crop reuse).',
                                   textAlign: TextAlign.center,
                                   style: TextStyle(
                                     fontSize: 13,
@@ -836,10 +836,14 @@ class _FishWaterDataEntryPageState extends State<FishWaterDataEntryPage>
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Icon(Icons.auto_awesome_rounded, color: Color(0xFF003554)),
+                      Icon(
+                        Icons.phishing_rounded,
+                        color: Color(0xFF003554),
+                        size: 22,
+                      ),
                       SizedBox(width: 8),
                       Text(
-                        'Analyze Fish Water & Get Action Plan',
+                        'Analyze Pond Water & Show Suggestions',
                         style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.bold,

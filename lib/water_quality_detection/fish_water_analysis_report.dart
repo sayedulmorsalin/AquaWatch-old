@@ -176,11 +176,25 @@ class _FishWaterAnalysisReportPageState
                       const SizedBox(height: 16),
                       _buildWhatToDoHeroCard(primaryColor),
                       const SizedBox(height: 20),
-                      _buildSectionTitle('What To Do With This Fish Water (Action Steps)'),
+                      _buildSectionTitle('What To Do With This Pond Water (Action Suggestions)'),
                       const SizedBox(height: 10),
                       ...analysis.actionSteps.map(_buildActionStepCard),
                       const SizedBox(height: 20),
-                      _buildSectionTitle('Best Fish Species for This Water'),
+                      _buildSectionTitle('Pond Chemical Treatment & Liming Advisory'),
+                      const SizedBox(height: 10),
+                      _buildTreatmentAdvisoryCard(),
+                      const SizedBox(height: 20),
+                      _buildSectionTitle('Aeration & Feeding Strategy'),
+                      const SizedBox(height: 10),
+                      _buildAerationAdvisoryCard(),
+                      const SizedBox(height: 10),
+                      _buildFeedingAdvisoryCard(),
+                      const SizedBox(height: 20),
+                      _buildSectionTitle('Farm & Agricultural Reuse Suggestion'),
+                      const SizedBox(height: 10),
+                      _buildCropIrrigationCard(),
+                      const SizedBox(height: 20),
+                      _buildSectionTitle('Best Fish Species for This Pond Water'),
                       const SizedBox(height: 10),
                       ...analysis.speciesMatches.map(_buildSpeciesMatchCard),
                       const SizedBox(height: 20),
@@ -221,15 +235,15 @@ class _FishWaterAnalysisReportPageState
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Fish Water Action Report',
+                  'Pond Water Suggestions & Action Plan',
                   style: TextStyle(
-                    fontSize: 20,
+                    fontSize: 18,
                     fontWeight: FontWeight.bold,
                     color: Colors.white,
                   ),
                 ),
                 Text(
-                  'What To Do With This Fish Water',
+                  'What To Do With This Pond Water',
                   style: TextStyle(fontSize: 12, color: Colors.white70),
                 ),
               ],
@@ -549,6 +563,212 @@ class _FishWaterAnalysisReportPageState
               fontSize: 12.5,
               height: 1.42,
               color: Colors.white.withValues(alpha: 0.9),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTreatmentAdvisoryCard() {
+    final advisory = widget.analysis.pondTreatmentAdvisory;
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: const Color(0xFF26C6DA).withValues(alpha: 0.35)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(7),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF26C6DA).withValues(alpha: 0.2),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: const Icon(Icons.healing_rounded, color: Color(0xFF26C6DA), size: 18),
+              ),
+              const SizedBox(width: 10),
+              const Expanded(
+                child: Text(
+                  'Chemical Correction & Liming Dosage',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    color: Color(0xFF26C6DA),
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            advisory,
+            style: const TextStyle(
+              fontSize: 12.5,
+              height: 1.45,
+              color: Colors.white,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildAerationAdvisoryCard() {
+    final advisory = widget.analysis.aerationAdvisory;
+    final isCritical = widget.analysis.dissolvedOxygen < 3.5;
+    final accentColor = isCritical ? const Color(0xFFFF5252) : const Color(0xFF64B5F6);
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 10),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: accentColor.withValues(alpha: 0.35)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(7),
+                decoration: BoxDecoration(
+                  color: accentColor.withValues(alpha: 0.2),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Icon(Icons.air_rounded, color: accentColor, size: 18),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  'Aeration & Oxygen Schedule',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    color: accentColor,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            advisory,
+            style: const TextStyle(
+              fontSize: 12.5,
+              height: 1.45,
+              color: Colors.white,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildFeedingAdvisoryCard() {
+    final advisory = widget.analysis.feedingAdvisory;
+    final isAlert = advisory.toLowerCase().contains('suspend') || advisory.toLowerCase().contains('reduce');
+    final accentColor = isAlert ? const Color(0xFFFFB74D) : const Color(0xFF00E676);
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: accentColor.withValues(alpha: 0.35)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(7),
+                decoration: BoxDecoration(
+                  color: accentColor.withValues(alpha: 0.2),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Icon(Icons.restaurant_rounded, color: accentColor, size: 18),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  'Fish Feeding Strategy',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    color: accentColor,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            advisory,
+            style: const TextStyle(
+              fontSize: 12.5,
+              height: 1.45,
+              color: Colors.white,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCropIrrigationCard() {
+    final advisory = widget.analysis.cropIrrigationAdvisory;
+    final isUnsuitable = advisory.toLowerCase().contains('unsuitable');
+    final accentColor = isUnsuitable ? const Color(0xFFFF7043) : const Color(0xFF81C784);
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: accentColor.withValues(alpha: 0.35)),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(7),
+                decoration: BoxDecoration(
+                  color: accentColor.withValues(alpha: 0.2),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Icon(Icons.eco_rounded, color: accentColor, size: 18),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  'Farm & Crop Irrigation Reuse',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    color: accentColor,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            advisory,
+            style: const TextStyle(
+              fontSize: 12.5,
+              height: 1.45,
+              color: Colors.white,
             ),
           ),
         ],

@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:aquawatch/services/water_reading_service.dart';
 import 'package:aquawatch/services/ml_prediction_service.dart';
+import 'package:aquawatch/services/fish_water_ai_service.dart';
+import 'fish_water_analysis_report.dart';
 
 class WaterQualityData {
   final double ph;
@@ -526,6 +528,13 @@ class _DataAnalysisReportState extends State<DataAnalysisReport>
   @override
   Widget build(BuildContext context) {
     final overallColor = _qualityColor(_overallQuality);
+    final pondAnalysis = FishWaterAiService.analyze(
+      ph: widget.data.ph,
+      tds: widget.data.tds,
+      ec: widget.data.ec,
+      salinity: widget.data.salinity,
+      temperature: widget.data.temperature,
+    );
 
     return Scaffold(
       body: Stack(
@@ -646,9 +655,13 @@ class _DataAnalysisReportState extends State<DataAnalysisReport>
                           const SizedBox(height: 12),
                           ..._buildParameterTiles(),
                           const SizedBox(height: 20),
-                          _buildSectionHeader('Recommendations'),
+                          _buildSectionHeader('Drinking Water Recommendations'),
                           const SizedBox(height: 12),
                           _buildRecommendationCard(),
+                          const SizedBox(height: 24),
+                          _buildSectionHeader('Pond Water Suggestions & What To Do'),
+                          const SizedBox(height: 12),
+                          _buildPondWaterSuggestionCard(pondAnalysis),
                         ],
                       ),
                     ),
@@ -901,7 +914,14 @@ class _DataAnalysisReportState extends State<DataAnalysisReport>
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text('⚠️ ', style: TextStyle(fontSize: 12)),
+                    const Padding(
+                      padding: EdgeInsets.only(right: 6, top: 1),
+                      child: Icon(
+                        Icons.warning_amber_rounded,
+                        size: 14,
+                        color: Color(0xFFFFA726),
+                      ),
+                    ),
                     Expanded(
                       child: Text(
                         warning,
@@ -1218,6 +1238,289 @@ class _DataAnalysisReportState extends State<DataAnalysisReport>
                   fontSize: 12,
                   color: Colors.white.withValues(alpha: 0.6),
                   height: 1.4,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildPondWaterSuggestionCard(FishWaterAiAnalysis pondAnalysis) {
+    Color tierColor;
+    switch (pondAnalysis.overallQuality) {
+      case FishQualityLevel.optimal:
+        tierColor = const Color(0xFF00E676);
+        break;
+      case FishQualityLevel.favorable:
+        tierColor = const Color(0xFF26C6DA);
+        break;
+      case FishQualityLevel.moderateStress:
+        tierColor = const Color(0xFFFFB300);
+        break;
+      case FishQualityLevel.danger:
+        tierColor = const Color(0xFFFF7043);
+        break;
+      case FishQualityLevel.critical:
+        tierColor = const Color(0xFFFF1744);
+        break;
+    }
+
+    final topMatches = pondAnalysis.speciesMatches.take(3).toList();
+    final topSpeciesStr = topMatches
+        .map((m) => '${m.commonName} (${m.compatibilityPercent}%)')
+        .join(', ');
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.07),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: tierColor.withValues(alpha: 0.45),
+          width: 1.5,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: tierColor.withValues(alpha: 0.12),
+            blurRadius: 16,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(8),
+                decoration: BoxDecoration(
+                  color: tierColor.withValues(alpha: 0.2),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Icon(Icons.phishing_rounded, color: tierColor, size: 22),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'Pond Water Usability & Guidance',
+                      style: TextStyle(
+                        fontSize: 15,
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                      ),
+                    ),
+                    Text(
+                      'AI suggestions for aquaculture & farm reuse',
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        color: Colors.white.withValues(alpha: 0.65),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: tierColor.withValues(alpha: 0.2),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(color: tierColor.withValues(alpha: 0.5)),
+                ),
+                child: Text(
+                  '${pondAnalysis.overallScore}/100',
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w900,
+                    color: tierColor,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(
+              color: Colors.black.withValues(alpha: 0.25),
+              borderRadius: BorderRadius.circular(12),
+              border: Border.all(color: tierColor.withValues(alpha: 0.3)),
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
+                  children: [
+                    Icon(Icons.assignment_turned_in_rounded, color: tierColor, size: 18),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        pondAnalysis.fishUsabilityVerdict,
+                        style: TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.bold,
+                          color: tierColor,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  pondAnalysis.whatToDoOverview,
+                  style: const TextStyle(
+                    fontSize: 12.5,
+                    height: 1.42,
+                    color: Colors.white,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          const Text(
+            'What to do with this pond water:',
+            style: TextStyle(
+              fontSize: 13,
+              fontWeight: FontWeight.bold,
+              color: Colors.white70,
+              letterSpacing: 0.2,
+            ),
+          ),
+          const SizedBox(height: 10),
+          _buildPondSuggestionItem(
+            icon: Icons.set_meal_rounded,
+            iconColor: const Color(0xFF00E676),
+            title: 'Fish Cultivation Compatibility',
+            description: topSpeciesStr.isNotEmpty
+                ? 'Best suited species: $topSpeciesStr.'
+                : 'Water parameters are too harsh for general commercial fish stocking without extensive remediation.',
+          ),
+          const SizedBox(height: 10),
+          _buildPondSuggestionItem(
+            icon: Icons.healing_rounded,
+            iconColor: const Color(0xFF26C6DA),
+            title: 'Pond Chemical Treatment & Liming',
+            description: pondAnalysis.pondTreatmentAdvisory,
+          ),
+          const SizedBox(height: 10),
+          _buildPondSuggestionItem(
+            icon: Icons.air_rounded,
+            iconColor: const Color(0xFF64B5F6),
+            title: 'Aeration & Oxygen Management',
+            description: pondAnalysis.aerationAdvisory,
+          ),
+          const SizedBox(height: 10),
+          _buildPondSuggestionItem(
+            icon: Icons.eco_rounded,
+            iconColor: const Color(0xFF81C784),
+            title: 'Farm & Crop Irrigation Reuse',
+            description: pondAnalysis.cropIrrigationAdvisory,
+          ),
+          const SizedBox(height: 18),
+          Container(
+            width: double.infinity,
+            height: 48,
+            decoration: BoxDecoration(
+              gradient: const LinearGradient(
+                colors: [Color(0xFF00E676), Color(0xFF00B0FF)],
+              ),
+              borderRadius: BorderRadius.circular(12),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFF00E676).withValues(alpha: 0.3),
+                  blurRadius: 10,
+                  offset: const Offset(0, 3),
+                ),
+              ],
+            ),
+            child: Material(
+              color: Colors.transparent,
+              child: InkWell(
+                borderRadius: BorderRadius.circular(12),
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => FishWaterAnalysisReportPage(
+                        analysis: pondAnalysis,
+                      ),
+                    ),
+                  );
+                },
+                child: const Center(
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        'View Full Pond Water AI Diagnostic',
+                        style: TextStyle(
+                          color: Color(0xFF00292B),
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                      SizedBox(width: 6),
+                      Icon(
+                        Icons.arrow_forward_rounded,
+                        color: Color(0xFF00292B),
+                        size: 18,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildPondSuggestionItem({
+    required IconData icon,
+    required Color iconColor,
+    required String title,
+    required String description,
+  }) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          padding: const EdgeInsets.all(6),
+          decoration: BoxDecoration(
+            color: iconColor.withValues(alpha: 0.15),
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Icon(icon, color: iconColor, size: 16),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                  color: Colors.white,
+                ),
+              ),
+              const SizedBox(height: 3),
+              Text(
+                description,
+                style: TextStyle(
+                  fontSize: 12,
+                  color: Colors.white.withValues(alpha: 0.8),
+                  height: 1.38,
                 ),
               ),
             ],

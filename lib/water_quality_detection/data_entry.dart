@@ -43,6 +43,7 @@ class _DataEntryState extends State<DataEntry>
   final List<XFile> _salinityImages = [];
 
   bool _isLoading = false;
+  String _selectedWaterPurpose = 'pond'; // 'pond' or 'drinking'
   LocationInputMode _locationMode = LocationInputMode.auto;
   LatLng _manualMapCenter = LatLng(23.8103, 90.4125);
   LatLng? _selectedManualLocation;
@@ -663,14 +664,125 @@ class _DataEntryState extends State<DataEntry>
                             child: Column(
                               children: [
                                 Container(
-                                  padding: const EdgeInsets.all(12),
+                                  padding: const EdgeInsets.all(4),
                                   decoration: BoxDecoration(
-                                    color: Colors.teal.shade900
-                                        .withValues(alpha: 0.4),
+                                    color: Colors.black.withValues(alpha: 0.28),
                                     borderRadius: BorderRadius.circular(14),
                                     border: Border.all(
-                                      color: const Color(0xFF00E676)
-                                          .withValues(alpha: 0.5),
+                                      color: Colors.white.withValues(alpha: 0.2),
+                                    ),
+                                  ),
+                                  child: Row(
+                                    children: [
+                                      Expanded(
+                                        child: GestureDetector(
+                                          onTap: () {
+                                            setState(() {
+                                              _selectedWaterPurpose = 'pond';
+                                            });
+                                          },
+                                          child: Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              vertical: 10,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: _selectedWaterPurpose == 'pond'
+                                                  ? const Color(0xFF00E676)
+                                                  : Colors.transparent,
+                                              borderRadius:
+                                                  BorderRadius.circular(10),
+                                            ),
+                                            child: Row(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.center,
+                                              children: [
+                                                Icon(
+                                                  Icons.phishing_rounded,
+                                                  size: 18,
+                                                  color: _selectedWaterPurpose == 'pond'
+                                                      ? const Color(0xFF00292B)
+                                                      : Colors.white70,
+                                                ),
+                                                const SizedBox(width: 6),
+                                                Text(
+                                                  'Pond Water Test',
+                                                  style: TextStyle(
+                                                    fontSize: 13,
+                                                    fontWeight: FontWeight.bold,
+                                                    color: _selectedWaterPurpose == 'pond'
+                                                        ? const Color(0xFF00292B)
+                                                        : Colors.white70,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                      Expanded(
+                                        child: GestureDetector(
+                                          onTap: () {
+                                            setState(() {
+                                              _selectedWaterPurpose = 'drinking';
+                                            });
+                                          },
+                                          child: Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              vertical: 10,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: _selectedWaterPurpose == 'drinking'
+                                                  ? Colors.blue.shade700
+                                                  : Colors.transparent,
+                                              borderRadius:
+                                                  BorderRadius.circular(10),
+                                            ),
+                                            child: Row(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.center,
+                                              children: [
+                                                Icon(
+                                                  Icons.water_drop,
+                                                  size: 16,
+                                                  color: _selectedWaterPurpose == 'drinking'
+                                                      ? Colors.white
+                                                      : Colors.white70,
+                                                ),
+                                                const SizedBox(width: 6),
+                                                Text(
+                                                  'Drinking Water',
+                                                  style: TextStyle(
+                                                    fontSize: 13,
+                                                    fontWeight: FontWeight.bold,
+                                                    color: _selectedWaterPurpose == 'drinking'
+                                                        ? Colors.white
+                                                        : Colors.white70,
+                                                  ),
+                                                ),
+                                              ],
+                                            ),
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                                const SizedBox(height: 12),
+                                Container(
+                                  padding: const EdgeInsets.all(12),
+                                  decoration: BoxDecoration(
+                                    color: _selectedWaterPurpose == 'pond'
+                                        ? Colors.teal.shade900
+                                            .withValues(alpha: 0.4)
+                                        : Colors.blue.shade900
+                                            .withValues(alpha: 0.35),
+                                    borderRadius: BorderRadius.circular(14),
+                                    border: Border.all(
+                                      color: _selectedWaterPurpose == 'pond'
+                                          ? const Color(0xFF00E676)
+                                              .withValues(alpha: 0.5)
+                                          : Colors.blueAccent
+                                              .withValues(alpha: 0.4),
                                     ),
                                   ),
                                   child: Row(
@@ -678,13 +790,19 @@ class _DataEntryState extends State<DataEntry>
                                       Container(
                                         padding: const EdgeInsets.all(8),
                                         decoration: BoxDecoration(
-                                          color: const Color(0xFF00E676)
+                                          color: (_selectedWaterPurpose == 'pond'
+                                                  ? const Color(0xFF00E676)
+                                                  : Colors.blueAccent)
                                               .withValues(alpha: 0.2),
                                           shape: BoxShape.circle,
                                         ),
-                                        child: const Icon(
-                                          Icons.phishing_rounded,
-                                          color: Color(0xFF00E676),
+                                        child: Icon(
+                                          _selectedWaterPurpose == 'pond'
+                                              ? Icons.lightbulb_outline_rounded
+                                              : Icons.info_outline_rounded,
+                                          color: _selectedWaterPurpose == 'pond'
+                                              ? const Color(0xFF00E676)
+                                              : Colors.cyanAccent,
                                           size: 20,
                                         ),
                                       ),
@@ -694,16 +812,20 @@ class _DataEntryState extends State<DataEntry>
                                           crossAxisAlignment:
                                               CrossAxisAlignment.start,
                                           children: [
-                                            const Text(
-                                              'Commercial Fish & Aquaculture?',
-                                              style: TextStyle(
+                                            Text(
+                                              _selectedWaterPurpose == 'pond'
+                                                  ? 'Pond Water Diagnostic Mode'
+                                                  : 'Potable Drinking Water Mode',
+                                              style: const TextStyle(
                                                 fontSize: 13,
                                                 fontWeight: FontWeight.bold,
                                                 color: Colors.white,
                                               ),
                                             ),
                                             Text(
-                                              'Monitor DO, ammonia, aeration & species health',
+                                              _selectedWaterPurpose == 'pond'
+                                                  ? 'Tests water & provides treatment suggestions: liming, aeration, species & farm use'
+                                                  : 'Assesses potability & mineral health for safe consumption',
                                               style: TextStyle(
                                                 fontSize: 11,
                                                 color: Colors.white
@@ -713,39 +835,42 @@ class _DataEntryState extends State<DataEntry>
                                           ],
                                         ),
                                       ),
-                                      TextButton(
-                                        style: TextButton.styleFrom(
-                                          backgroundColor:
-                                              const Color(0xFF00E676),
-                                          foregroundColor:
-                                              const Color(0xFF00292B),
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 10,
-                                            vertical: 6,
-                                          ),
-                                          visualDensity: VisualDensity.compact,
-                                          shape: RoundedRectangleBorder(
-                                            borderRadius:
-                                                BorderRadius.circular(8),
-                                          ),
-                                        ),
-                                        onPressed: () {
-                                          Navigator.pushReplacement(
-                                            context,
-                                            MaterialPageRoute(
-                                              builder: (_) =>
-                                                  const FishWaterDataEntryPage(),
+                                      if (_selectedWaterPurpose == 'pond') ...[
+                                        TextButton(
+                                          style: TextButton.styleFrom(
+                                            backgroundColor:
+                                                const Color(0xFF00E676),
+                                            foregroundColor:
+                                                const Color(0xFF00292B),
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 8,
+                                              vertical: 6,
                                             ),
-                                          );
-                                        },
-                                        child: const Text(
-                                          'Switch',
-                                          style: TextStyle(
-                                            fontWeight: FontWeight.bold,
-                                            fontSize: 12,
+                                            visualDensity:
+                                                VisualDensity.compact,
+                                            shape: RoundedRectangleBorder(
+                                              borderRadius:
+                                                  BorderRadius.circular(8),
+                                            ),
+                                          ),
+                                          onPressed: () {
+                                            Navigator.pushReplacement(
+                                              context,
+                                              MaterialPageRoute(
+                                                builder: (_) =>
+                                                    const FishWaterDataEntryPage(),
+                                              ),
+                                            );
+                                          },
+                                          child: const Text(
+                                            'Advanced',
+                                            style: TextStyle(
+                                              fontWeight: FontWeight.bold,
+                                              fontSize: 11,
+                                            ),
                                           ),
                                         ),
-                                      ),
+                                      ],
                                     ],
                                   ),
                                 ),
@@ -1234,102 +1359,146 @@ class _DataEntryState extends State<DataEntry>
   }
 
   Widget _buildSubmitButton() {
-    return Column(
-      children: [
-        Container(
-          width: double.infinity,
-          height: 54,
-          decoration: BoxDecoration(
-            gradient: LinearGradient(colors: [Colors.white, Colors.blue.shade100]),
-            borderRadius: BorderRadius.circular(14),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.white.withValues(alpha: 0.3),
-                blurRadius: 12,
-                offset: const Offset(0, 4),
-              ),
-            ],
+    final isPondMode = _selectedWaterPurpose == 'pond';
+
+    final primaryButton = Container(
+      width: double.infinity,
+      height: 54,
+      decoration: BoxDecoration(
+        color: isPondMode ? const Color(0xFF00E676) : Colors.white,
+        gradient: isPondMode
+            ? null
+            : LinearGradient(colors: [Colors.white, Colors.blue.shade100]),
+        borderRadius: BorderRadius.circular(14),
+        boxShadow: [
+          BoxShadow(
+            color: isPondMode
+                ? const Color(0xFF00E676).withValues(alpha: 0.35)
+                : Colors.white.withValues(alpha: 0.3),
+            blurRadius: 12,
+            offset: const Offset(0, 4),
           ),
-          child: Material(
-            color: Colors.transparent,
-            child: InkWell(
-              onTap: _isLoading ? null : _handleSubmit,
-              borderRadius: BorderRadius.circular(14),
-              child: _isLoading
-                  ? const Center(
-                      child: SizedBox(
-                        width: 24,
-                        height: 24,
-                        child: CircularProgressIndicator(
-                          strokeWidth: 2,
-                          valueColor: AlwaysStoppedAnimation<Color>(Colors.blue),
+        ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: _isLoading
+              ? null
+              : (isPondMode ? _handleFishWaterSubmit : _handleSubmit),
+          borderRadius: BorderRadius.circular(14),
+          child: _isLoading
+              ? Center(
+                  child: SizedBox(
+                    width: 24,
+                    height: 24,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 2,
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        isPondMode ? const Color(0xFF003554) : Colors.blue,
+                      ),
+                    ),
+                  ),
+                )
+              : Center(
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Icon(
+                        isPondMode
+                            ? Icons.phishing_rounded
+                            : Icons.water_drop,
+                        color: isPondMode
+                            ? const Color(0xFF003554)
+                            : Colors.blue,
+                        size: 22,
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        isPondMode
+                            ? 'Analyze Pond Water & Show Suggestions'
+                            : 'Analyze Potable Drinking Water',
+                        style: TextStyle(
+                          fontSize: 15,
+                          fontWeight: FontWeight.bold,
+                          color: isPondMode
+                              ? const Color(0xFF003554)
+                              : Colors.blue,
                         ),
                       ),
-                    )
-                  : const Center(
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Icon(Icons.water_drop, color: Colors.blue, size: 20),
-                          SizedBox(width: 8),
-                          Text(
-                            'Analyze Potable Drinking Water',
-                            style: TextStyle(
-                              fontSize: 15,
-                              fontWeight: FontWeight.bold,
-                              color: Colors.blue,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-            ),
-          ),
-        ),
-        const SizedBox(height: 12),
-        Container(
-          width: double.infinity,
-          height: 54,
-          decoration: BoxDecoration(
-            color: const Color(0xFF00E676),
-            borderRadius: BorderRadius.circular(14),
-            boxShadow: [
-              BoxShadow(
-                color: const Color(0xFF00E676).withValues(alpha: 0.35),
-                blurRadius: 12,
-                offset: const Offset(0, 4),
-              ),
-            ],
-          ),
-          child: Material(
-            color: Colors.transparent,
-            child: InkWell(
-              onTap: _isLoading ? null : _handleFishWaterSubmit,
-              borderRadius: BorderRadius.circular(14),
-              child: const Center(
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    Icon(
-                      Icons.phishing_rounded,
-                      color: Color(0xFF003554),
-                      size: 22,
-                    ),
-                    SizedBox(width: 8),
-                    Text(
-                      'Analyze as Fish Water (Action Plan)',
-                      style: TextStyle(
-                        fontSize: 15,
-                        fontWeight: FontWeight.bold,
-                        color: Color(0xFF003554),
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
+        ),
+      ),
+    );
+
+    final secondaryButton = Container(
+      width: double.infinity,
+      height: 50,
+      decoration: BoxDecoration(
+        color: isPondMode
+            ? Colors.white.withValues(alpha: 0.15)
+            : const Color(0xFF00E676),
+        borderRadius: BorderRadius.circular(14),
+        border: isPondMode
+            ? Border.all(color: Colors.white.withValues(alpha: 0.35))
+            : null,
+        boxShadow: isPondMode
+            ? null
+            : [
+                BoxShadow(
+                  color: const Color(0xFF00E676).withValues(alpha: 0.35),
+                  blurRadius: 12,
+                  offset: const Offset(0, 4),
+                ),
+              ],
+      ),
+      child: Material(
+        color: Colors.transparent,
+        child: InkWell(
+          onTap: _isLoading
+              ? null
+              : (isPondMode ? _handleSubmit : _handleFishWaterSubmit),
+          borderRadius: BorderRadius.circular(14),
+          child: Center(
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  isPondMode
+                      ? Icons.water_drop
+                      : Icons.phishing_rounded,
+                  color: isPondMode
+                      ? Colors.white
+                      : const Color(0xFF003554),
+                  size: 20,
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  isPondMode
+                      ? 'Also Check Potable Drinking Water'
+                      : 'Analyze Pond Water (Suggestions & Action Plan)',
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    color: isPondMode
+                        ? Colors.white
+                        : const Color(0xFF003554),
+                  ),
+                ),
+              ],
             ),
           ),
         ),
+      ),
+    );
+
+    return Column(
+      children: [
+        primaryButton,
+        const SizedBox(height: 12),
+        secondaryButton,
       ],
     );
   }

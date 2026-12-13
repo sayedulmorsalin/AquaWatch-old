@@ -51,7 +51,7 @@ void main() {
       expect(analysis.fishUsabilityVerdict, contains('READY FOR FISH'));
     });
 
-    test('Works seamlessly with only standard 5 potable parameters (pH, TDS, EC, Salinity, Temp)', () {
+    test('Estimates DO and baseline ammonia from standard 5 potable parameters (pH, TDS, EC, Salinity, Temp)', () {
       final analysis = FishWaterAiService.analyze(
         ph: 7.5,
         tds: 320.0,
@@ -67,7 +67,6 @@ void main() {
       expect(analysis.speciesMatches, isNotEmpty);
       expect(analysis.whatToDoOverview, isNotEmpty);
 
-      // Verify that Tilapia is a strong match in 28°C freshwater
       final tilapiaMatch = analysis.speciesMatches.firstWhere(
         (m) => m.species == CommercialFishSpecies.tilapia,
       );
@@ -138,6 +137,31 @@ void main() {
       expect(analysis.feedingAdvisory.toLowerCase(), contains('reduce feed'));
       expect(analysis.pondTreatmentAdvisory.toLowerCase(), contains('water flush'));
       expect(analysis.ammoniaToxicityRisk.toLowerCase(), contains('toxic'));
+    });
+
+    test('Freshwater pond provides crop irrigation advisory and nutrient guidance', () {
+      final analysis = FishWaterAiService.analyze(
+        ph: 7.2,
+        tds: 280.0,
+        ec: 450.0,
+        salinity: 0.2,
+        temperature: 26.0,
+      );
+
+      expect(analysis.cropIrrigationAdvisory, isNotEmpty);
+      expect(analysis.cropIrrigationAdvisory.toLowerCase(), contains('agricultural irrigation'));
+    });
+
+    test('High salinity pond warns against sensitive crop irrigation', () {
+      final analysis = FishWaterAiService.analyze(
+        ph: 7.8,
+        tds: 3200.0,
+        ec: 4800.0,
+        salinity: 4.5,
+        temperature: 27.0,
+      );
+
+      expect(analysis.cropIrrigationAdvisory.toLowerCase(), contains('unsuitable'));
     });
   });
 }

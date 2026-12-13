@@ -1,6 +1,5 @@
 import 'dart:math' as math;
 
-/// Predefined commercial aquaculture fish & crustacean species.
 enum CommercialFishSpecies {
   tilapia,
   pangasius,
@@ -11,7 +10,6 @@ enum CommercialFishSpecies {
   generalPond,
 }
 
-/// Commercial aquaculture production system types.
 enum FarmingSystemType {
   earthenPond,
   biofloc,
@@ -19,7 +17,6 @@ enum FarmingSystemType {
   cageCulture,
 }
 
-/// Overall fish water quality tier.
 enum FishQualityLevel {
   optimal,
   favorable,
@@ -28,7 +25,6 @@ enum FishQualityLevel {
   critical,
 }
 
-/// Specification of biological safe and optimal ranges for a species.
 class SpeciesWaterCriteria {
   final CommercialFishSpecies species;
   final String commonName;
@@ -71,7 +67,6 @@ class SpeciesWaterCriteria {
   });
 }
 
-/// Detailed evaluation of an individual water parameter against fish biology.
 class FishParameterResult {
   final String name;
   final String symbol;
@@ -94,7 +89,6 @@ class FishParameterResult {
   });
 }
 
-/// Species compatibility result for any tested water sample.
 class FishSpeciesMatch {
   final CommercialFishSpecies species;
   final String commonName;
@@ -111,7 +105,6 @@ class FishSpeciesMatch {
   });
 }
 
-/// Action item on what to do with the fish water.
 class ActionPlanStep {
   final String title;
   final String description;
@@ -126,7 +119,6 @@ class ActionPlanStep {
   });
 }
 
-/// Complete AI diagnostic result for commercial fish water monitoring.
 class FishWaterAiAnalysis {
   final CommercialFishSpecies species;
   final FarmingSystemType systemType;
@@ -154,6 +146,7 @@ class FishWaterAiAnalysis {
   final String aerationAdvisory;
   final String feedingAdvisory;
   final String pondTreatmentAdvisory;
+  final String cropIrrigationAdvisory;
 
   final String hypoxiaRisk;
   final String ammoniaToxicityRisk;
@@ -189,6 +182,7 @@ class FishWaterAiAnalysis {
     required this.aerationAdvisory,
     required this.feedingAdvisory,
     required this.pondTreatmentAdvisory,
+    required this.cropIrrigationAdvisory,
     required this.hypoxiaRisk,
     required this.ammoniaToxicityRisk,
     required this.nitriteRisk,
@@ -199,7 +193,6 @@ class FishWaterAiAnalysis {
   });
 }
 
-/// Service executing biological & chemical models for commercial fish water.
 class FishWaterAiService {
   static const Map<CommercialFishSpecies, SpeciesWaterCriteria> speciesDatabase = {
     CommercialFishSpecies.tilapia: SpeciesWaterCriteria(
@@ -344,8 +337,7 @@ class FishWaterAiService {
     ),
   };
 
-  /// Calculates toxic un-ionized ammonia (NH3) from TAN, pH, and Temperature
-  /// using the Emerson et al. aqueous chemical equilibrium formula.
+  // Emerson et al. aqueous equilibrium formula for un-ionized NH3
   static double calculateUnionizedAmmonia({
     required double tan,
     required double ph,
@@ -360,15 +352,11 @@ class FishWaterAiService {
     return double.parse(nh3.toStringAsFixed(4));
   }
 
-  /// Calculates theoretical Dissolved Oxygen 100% saturation at sea level for water temp.
   static double calculateOxygenSaturation(double temperatureCelsius) {
     final t = temperatureCelsius;
     return 14.652 - (0.41022 * t) + (0.007991 * t * t) - (0.000077774 * t * t * t);
   }
 
-  /// Analyzes fish pond water quality comprehensively using biological modeling.
-  /// Works seamlessly with the standard 5 potable testing parameters (pH, TDS, EC, Salinity, Temperature),
-  /// with optional aquaculture additions (DO, TAN, Nitrite, Transparency).
   static FishWaterAiAnalysis analyze({
     CommercialFishSpecies species = CommercialFishSpecies.generalPond,
     FarmingSystemType systemType = FarmingSystemType.earthenPond,
@@ -385,35 +373,25 @@ class FishWaterAiService {
   }) {
     final criteria = speciesDatabase[species] ?? speciesDatabase[CommercialFishSpecies.generalPond]!;
 
-    // If DO is not explicitly measured, estimate typical well-circulated pond daytime DO (80% of saturation)
+    // Estimate daytime pond DO at 80% saturation when no meter reading is provided
     final double oxygenSaturation = calculateOxygenSaturation(temperature);
     final bool isEstimatedDo = dissolvedOxygen == null;
     final double effectiveDo = dissolvedOxygen ??
         double.parse((oxygenSaturation * 0.80).toStringAsFixed(2));
 
-    // If TAN is not provided, estimate normal pond baseline (0.3 mg/L)
+    // Default baseline TAN (mg/L) when ammonia test is omitted
     final double effectiveTan = ammoniaTan ?? 0.30;
 
-    // Calculate un-ionized toxic NH3 fraction
     final nh3 = calculateUnionizedAmmonia(
       tan: effectiveTan,
       ph: ph,
       temperatureCelsius: temperature,
     );
 
-    // 1. Dissolved Oxygen Analysis (Weight: 32%)
     final doResult = _analyzeDissolvedOxygen(effectiveDo, criteria, isEstimated: isEstimatedDo);
-
-    // 2. Toxic Ammonia & TAN Analysis (Weight: 24%)
     final nh3Result = _analyzeAmmonia(nh3, effectiveTan, criteria);
-
-    // 3. pH Level Analysis (Weight: 18%)
     final phResult = _analyzePh(ph, criteria);
-
-    // 4. Temperature Analysis (Weight: 14%)
     final tempResult = _analyzeTemperature(temperature, criteria);
-
-    // 5. Salinity / TDS Analysis (Weight: 12%)
     final salinityResult = _analyzeSalinity(salinity, tds, criteria);
 
     final List<FishParameterResult> breakdown = [
@@ -431,14 +409,13 @@ class FishWaterAiService {
       breakdown.add(_analyzeTransparency(transparency));
     }
 
-    // Weighted Overall Score (0 - 100)
     double weightedScore = (doResult.score * 32.0) +
         (nh3Result.score * 24.0) +
         (phResult.score * 18.0) +
         (tempResult.score * 14.0) +
         (salinityResult.score * 12.0);
 
-    // Penalty for critical single parameters
+    // Cap score when any critical biological threshold is violated
     if (effectiveDo < criteria.criticalDo) {
       weightedScore = math.min(weightedScore, 34.0);
     }
@@ -451,7 +428,6 @@ class FishWaterAiService {
 
     final int overallScore = weightedScore.round().clamp(0, 100);
 
-    // Determine Quality Tier
     final FishQualityLevel overallQuality;
     final String statusLabel;
     final String fishUsabilityVerdict;
@@ -478,7 +454,6 @@ class FishWaterAiService {
       fishUsabilityVerdict = 'LETHAL WATER: IMMEDIATE TREATMENT REQUIRED';
     }
 
-    // Generate Species Matching List
     final speciesMatches = _calculateSpeciesMatches(
       ph: ph,
       temperature: temperature,
@@ -487,7 +462,6 @@ class FishWaterAiService {
       dissolvedOxygen: effectiveDo,
     );
 
-    // Generate Structured Action Steps ("What To Do With This Fish Water")
     final actionSteps = _generateActionPlanSteps(
       ph: ph,
       temperature: temperature,
@@ -500,7 +474,6 @@ class FishWaterAiService {
       systemType: systemType,
     );
 
-    // AI Dynamic Advisories
     final aerationAdvisory = _generateAerationAdvisory(
       dissolvedOxygen: effectiveDo,
       criteria: criteria,
@@ -526,7 +499,6 @@ class FishWaterAiService {
       criteria: criteria,
     );
 
-    // Risk Indicators
     final hypoxiaRisk = effectiveDo < criteria.criticalDo
         ? 'Extreme Hypoxia (Surface Gasping Likely)'
         : (effectiveDo < criteria.optimalDoMin ? 'Moderate Sub-lethal Deficit' : 'Safe / Oxygen Saturated');
@@ -550,6 +522,13 @@ class FishWaterAiService {
       ph: ph,
       temperature: temperature,
       salinity: salinity,
+    );
+
+    final cropIrrigationAdvisory = _generateCropIrrigationAdvisory(
+      salinity: salinity,
+      ec: ec,
+      ph: ph,
+      ammoniaTan: effectiveTan,
     );
 
     final executiveSummary = _generateExecutiveSummary(
@@ -585,6 +564,7 @@ class FishWaterAiService {
       aerationAdvisory: aerationAdvisory,
       feedingAdvisory: feedingAdvisory,
       pondTreatmentAdvisory: pondTreatmentAdvisory,
+      cropIrrigationAdvisory: cropIrrigationAdvisory,
       hypoxiaRisk: hypoxiaRisk,
       ammoniaToxicityRisk: ammoniaRisk,
       nitriteRisk: nitriteRisk,
@@ -931,7 +911,6 @@ class FishWaterAiService {
       double score = 100.0;
       final List<String> reasons = [];
 
-      // pH penalty
       if (ph < sp.optimalPhMin) {
         final diff = sp.optimalPhMin - ph;
         score -= diff * 25.0;
@@ -942,7 +921,6 @@ class FishWaterAiService {
         reasons.add('High pH increases toxic ammonia for ${sp.commonName}');
       }
 
-      // Temp penalty
       if (temperature < sp.optimalTempMin) {
         final diff = sp.optimalTempMin - temperature;
         score -= diff * 4.0;
@@ -953,7 +931,6 @@ class FishWaterAiService {
         reasons.add('Temperature is above ideal growth zone');
       }
 
-      // Salinity penalty
       if (salinity < sp.optimalSalinityMin) {
         final diff = sp.optimalSalinityMin - salinity;
         score -= diff * 4.0;
@@ -964,7 +941,6 @@ class FishWaterAiService {
         reasons.add('Salinity exceeds freshwater threshold');
       }
 
-      // Dissolved Oxygen penalty
       if (dissolvedOxygen < sp.criticalDo) {
         score -= 40.0;
         reasons.add('Critical oxygen shortage for this species');
@@ -1000,7 +976,6 @@ class FishWaterAiService {
       );
     }
 
-    // Sort by compatibility descending
     matches.sort((a, b) => b.compatibilityPercent.compareTo(a.compatibilityPercent));
     return matches;
   }
@@ -1018,7 +993,6 @@ class FishWaterAiService {
   }) {
     final List<ActionPlanStep> steps = [];
 
-    // 1. pH & Liming Action
     if (ph < 6.5) {
       final double deficit = (7.5 - ph);
       final int doseKgPerDecimal = (deficit * 1.2).ceil().clamp(1, 3);
@@ -1054,7 +1028,6 @@ class FishWaterAiService {
       );
     }
 
-    // 2. Aeration Action
     if (dissolvedOxygen < 3.5) {
       steps.add(
         ActionPlanStep(
@@ -1087,7 +1060,6 @@ class FishWaterAiService {
       );
     }
 
-    // 3. Feeding Strategy Action
     if (dissolvedOxygen < 3.5 || nh3 > 0.05) {
       steps.add(
         ActionPlanStep(
@@ -1120,7 +1092,6 @@ class FishWaterAiService {
       );
     }
 
-    // 4. Salinity & Water Conditioning Action
     if (salinity > 3.0) {
       steps.add(
         ActionPlanStep(
@@ -1268,6 +1239,26 @@ class FishWaterAiService {
         return 'WARNING: Elevated toxicity or oxygen deficit poses a health hazard to $species. Prompt corrective management is necessary to prevent mortality and biomass loss.';
       case FishQualityLevel.critical:
         return 'EMERGENCY: Lethal parameters detected! Immediate intervention required for $species (check DO: $doValue mg/L, pH: $phValue, NH3: $nh3Value mg/L) to prevent severe fish die-off.';
+    }
+  }
+
+  static String _generateCropIrrigationAdvisory({
+    required double salinity,
+    required double ec,
+    required double ph,
+    required double ammoniaTan,
+  }) {
+    if (salinity > 3.0 || ec > 3000) {
+      return 'UNSUITABLE FOR SENSITIVE CROPS: High salinity (${salinity.toStringAsFixed(1)} ppt) and conductivity (${ec.toStringAsFixed(0)} µS/cm) risk soil salinization and osmotic root scorch. Do not use for field crop irrigation.';
+    } else if (salinity > 1.2 || ec > 1600) {
+      return 'TOLERANT CROPS ONLY: Moderately saline. Safe for salinity-tolerant plants (coconut, date palms, beets, mature pasture grass), but avoid using on delicate seedlings or vegetables.';
+    } else if (ph < 6.0) {
+      return 'ACIDIC RUNOFF CAUTION: Water pH is acidic (${ph.toStringAsFixed(1)}). Apply agricultural lime before irrigating farm soil to prevent acidification.';
+    } else {
+      final nutrientNote = ammoniaTan > 0.4
+          ? ' The dissolved nitrogen and pond organics act as rich natural liquid fertilizer for paddy and vegetable cultivation.'
+          : ' Safe for all agricultural irrigation, nursery beds, and vegetable gardens.';
+      return 'EXCELLENT FOR AGRICULTURAL IRRIGATION: Low salinity and balanced minerals make this pond water ideal for crops and garden watering.$nutrientNote';
     }
   }
 }
