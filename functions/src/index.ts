@@ -42,11 +42,9 @@ export const notifyNearbyAuthorities = functions.firestore
     );
 
     try {
-      // Get the submitting user's name
       const userDoc = await db.collection('users').doc(userId).get();
       const userName = userDoc.data()?.name || 'A user';
 
-      // Get all authorities
       const authoritiesSnapshot = await db
         .collection('users')
         .where('role', '==', 'Authority')
@@ -59,14 +57,12 @@ export const notifyNearbyAuthorities = functions.firestore
 
       const nearbyAuthorities: string[] = [];
 
-      // Check each authority's location
       for (const authorityDoc of authoritiesSnapshot.docs) {
         const authorityData = authorityDoc.data();
         const authorityLat = authorityData.location?.latitude;
         const authorityLon = authorityData.location?.longitude;
         const fcmToken = authorityData.fcmToken;
 
-        // If authority doesn't have location or FCM token, skip
         if (!authorityLat || !authorityLon || !fcmToken) {
           console.log(
             `Authority ${authorityDoc.id} missing location or FCM token`
@@ -74,7 +70,6 @@ export const notifyNearbyAuthorities = functions.firestore
           continue;
         }
 
-        // Calculate distance
         const distance = calculateDistance(
           submissionLat,
           submissionLon,
@@ -86,7 +81,6 @@ export const notifyNearbyAuthorities = functions.firestore
           `Distance to authority ${authorityDoc.id}: ${distance.toFixed(2)} km`
         );
 
-        // If within 50km radius, add to notification list
         if (distance <= RADIUS_KM) {
           nearbyAuthorities.push(fcmToken);
           console.log(
@@ -100,7 +94,6 @@ export const notifyNearbyAuthorities = functions.firestore
         return;
       }
 
-      // Send notifications to nearby authorities
       const messagePayload = {
         notification: {
           title: 'New Water Quality Reading',
@@ -115,7 +108,7 @@ export const notifyNearbyAuthorities = functions.firestore
         },
       };
 
-      // Send to multiple devices (max 500 per batch)
+      // FCM multicast limit is 500 tokens per call
       const batches = [];
       for (let i = 0; i < nearbyAuthorities.length; i += 500) {
         const batch = nearbyAuthorities.slice(i, i + 500);
@@ -142,7 +135,6 @@ export const notifyNearbyAuthorities = functions.firestore
         `Notifications sent: ${successCount} successful, ${failureCount} failed`
       );
 
-      // Save notification log
       await db.collection('notification_logs').add({
         readingId: readingId,
         submittedBy: userId,
@@ -167,7 +159,6 @@ export const notifyNearbyAuthorities = functions.firestore
     }
   });
 
-// Optional: Cloud Function to test sending notifications
 export const testNotification = functions.https.onCall(async (data: any, context: functions.https.CallableContext) => {
   if (!context.auth) {
     throw new functions.https.HttpsError(
@@ -206,7 +197,6 @@ export const testNotification = functions.https.onCall(async (data: any, context
   }
 });
 
-// Optional: Cloud Function to refresh FCM token
 export const updateFCMToken = functions.https.onCall(async (data: any, context: functions.https.CallableContext) => {
   if (!context.auth) {
     throw new functions.https.HttpsError(
