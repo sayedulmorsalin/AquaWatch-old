@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:aquawatch/authentication/login.dart';
 import 'package:aquawatch/authentication/location_selection_dialog.dart';
 import 'package:aquawatch/services/auth_service.dart';

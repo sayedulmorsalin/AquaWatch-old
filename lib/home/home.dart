@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:aquawatch/water_quality_detection/data_entry.dart';
 import 'package:aquawatch/water_quality_detection/fish_water_data_entry.dart';
 import 'package:aquawatch/profile/profile_page.dart';

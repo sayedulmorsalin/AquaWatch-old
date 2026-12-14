@@ -51,9 +51,6 @@ class MlPredictionResult {
 }
 
 class MlPredictionService {
-  /// Base URL auto-detection:
-  /// - Android Emulator: 10.0.2.2 points to host PC localhost
-  /// - Web / Windows Desktop / macOS: localhost
   static String get defaultBaseUrl {
     if (kIsWeb) return 'http://localhost:8000';
     try {
@@ -62,8 +59,6 @@ class MlPredictionService {
     return 'http://localhost:8000';
   }
 
-  /// Sends water parameters collected in the app to the AquaWatch ML API.
-  /// Missing features are automatically imputed with baseline medians by the API.
   static Future<MlPredictionResult?> predictPotability({
     required double ph,
     required double tds,
@@ -99,7 +94,6 @@ class MlPredictionService {
         return MlPredictionResult.fromJson(data);
       }
     } catch (_) {
-      // Graceful fallback if ML API server is currently unreachable
       return null;
     }
     return null;

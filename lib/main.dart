@@ -1,9 +1,9 @@
-﻿import 'package:aquawatch/home/home.dart';
+import 'package:aquawatch/home/home.dart';
 import 'package:aquawatch/authentication/register.dart';
 import 'package:aquawatch/services/auth_service.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 // Background message handler
 @pragma('vm:entry-point')

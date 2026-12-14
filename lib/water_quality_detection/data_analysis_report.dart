@@ -1,5 +1,5 @@
 import 'dart:math' as math;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:aquawatch/services/water_reading_service.dart';
 import 'package:aquawatch/services/ml_prediction_service.dart';

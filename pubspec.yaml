@@ -46,6 +46,7 @@ dependencies:
   flutter_image_compress: ^2.3.0
   geolocator: ^10.1.0
   geocoding: ^3.0.0
+  material_ui: ^1.13.0
 
 dev_dependencies:
   flutter_test:
